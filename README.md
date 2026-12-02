@@ -1,6 +1,6 @@
 # Tender Review Copilot
 
-[![CI](https://github.com/OWNER/tender-review-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/tender-review-copilot/actions/workflows/ci.yml)
+[![CI](https://github.com/msalam9/tender-review-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/msalam9/tender-review-copilot/actions/workflows/ci.yml)
 
 A tool that reviews a contractor's **Schedule of Prices** before a tender goes out or a contract is awarded. Rule-based checks find the issues, Claude drafts a clarification question for each one, and a human reviewer accepts or rejects every finding. Each decision goes into a hash-chained audit log.
 
