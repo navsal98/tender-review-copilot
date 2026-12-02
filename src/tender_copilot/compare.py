@@ -126,7 +126,7 @@ def load_bids(paths: list[str | Path], names: list[str] | None = None) -> dict[s
     names = names or [Path(p).stem.replace("_", " ").title() for p in paths]
     if len(names) != len(paths):
         raise ValueError("Give one name per bid file")
-    return {n: load_schedule(p) for n, p in zip(names, paths)}
+    return {n: load_schedule(p) for n, p in zip(names, paths, strict=True)}
 
 
 def render_comparison(cmp: BidComparison, title: str = "Bid Comparison") -> str:
