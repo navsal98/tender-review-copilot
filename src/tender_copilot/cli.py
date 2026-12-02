@@ -14,6 +14,7 @@ from pathlib import Path
 
 from .audit import AuditLog
 from .checks import run_all_checks
+from .compare import compare_bids, load_bids, render_comparison
 from .ingest import ScheduleError, load_benchmark, load_schedule
 from .llm import add_clarifications
 from .models import Finding
@@ -62,6 +63,22 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_compare(args: argparse.Namespace) -> int:
+    try:
+        bids = load_bids(args.bids, args.names.split(",") if args.names else None)
+        result = compare_bids(bids, outlier_ratio=args.outlier_ratio)
+    except (ScheduleError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_comparison(result))
+    for i, (bidder, total, levelled) in enumerate(result.ranking, start=1):
+        print(f"{i}. {bidder:<12} submitted {total:>14,.2f}   levelled {levelled:>14,.2f}")
+    print(f"{len(result.flags)} flags. Wrote {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="tender-copilot", description="Review a tender Schedule of Prices.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -83,6 +100,13 @@ def build_parser() -> argparse.ArgumentParser:
     decide.add_argument("--comment", default="")
     decide.add_argument("--log", default="audit_log.jsonl")
     decide.set_defaults(func=cmd_decide)
+
+    compare = sub.add_parser("compare", help="compare several bids for the same tender")
+    compare.add_argument("bids", nargs="+", help="two or more Schedule of Prices files")
+    compare.add_argument("--names", help="comma-separated bidder names, in file order")
+    compare.add_argument("--outlier-ratio", type=float, default=1.4)
+    compare.add_argument("--out", default="output/bid_comparison.md")
+    compare.set_defaults(func=cmd_compare)
 
     verify = sub.add_parser("verify-log", help="check the audit log has not been altered")
     verify.add_argument("log")

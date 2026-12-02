@@ -23,4 +23,6 @@ jobs:
       - name: Test
         run: pytest -q
       - name: Review the sample tender
-        run: tender-copilot review data/sample_schedule.csv --benchmark data/benchmark_rates.csv --no-llm
+        run: |
+          tender-copilot review data/sample_schedule.csv --benchmark data/benchmark_rates.csv --no-llm
+          tender-copilot compare data/bids/bidder_a.csv data/bids/bidder_b.csv data/bids/bidder_c.csv

@@ -2,6 +2,7 @@
 
 from .audit import AuditLog
 from .checks import run_all_checks
+from .compare import compare_bids, load_bids, render_comparison
 from .ingest import load_benchmark, load_schedule
 from .llm import add_clarifications
 from .models import Finding, Severity
@@ -12,8 +13,11 @@ __all__ = [
     "Finding",
     "Severity",
     "add_clarifications",
+    "compare_bids",
     "load_benchmark",
+    "load_bids",
     "load_schedule",
+    "render_comparison",
     "render_markdown",
     "run_all_checks",
     "summarise",

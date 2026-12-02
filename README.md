@@ -20,6 +20,21 @@ I built this after running tenders for gas transmission pipeline projects at SP 
 | `vague_scope` | Wording like "as required", "TBC" or "general items" on material lines | Scope creep and variation claims |
 | `unit` | Units outside the standard list | Rates that cannot be compared |
 
+## Comparing bids
+
+Procurement teams compare several bids, not one. `tender-copilot compare` lines up the bids item by item:
+
+- **Scope gaps:** an item one bidder priced and another left out.
+- **Levelled totals:** each gap is priced at the median of the bidders who did price it, so totals compare like for like.
+- **Rate outliers:** rates far from the median of all bids for that item. No outside benchmark is needed.
+- **Front-loading:** a bidder putting an unusual share of its price into mobilisation and preliminaries. That improves its cash flow and leaves the client exposed if the contract ends early.
+
+On the three synthetic bids in `data/bids/`, the cheapest submitted bid looks 30% below the others. After levelling, the gap is about 6%, because Bidder B left out a 750k horizontal drilling crossing. Bidder C is flagged for putting 15.7% of its price into section 1, against 5.5% for the others. See [docs/sample_bid_comparison.md](docs/sample_bid_comparison.md).
+
+```bash
+tender-copilot compare data/bids/bidder_a.csv data/bids/bidder_b.csv data/bids/bidder_c.csv
+```
+
 ## How it works
 
 ```mermaid
@@ -78,15 +93,16 @@ src/tender_copilot/
   llm.py      Claude clarification drafting with template fallback
   audit.py    hash-chained decision log
   report.py   summary metrics and Markdown report
-  cli.py      review, decide, verify-log
+  compare.py  multi-bid levelling: scope gaps, outliers, front-loading
+  cli.py      review, compare, decide, verify-log
 app/streamlit_app.py   upload, review, decide, download
-tests/                 21 pytest tests, run in GitHub Actions
+tests/                 28 pytest tests, run in GitHub Actions
 ```
 
 ## Roadmap
 
 - Read Schedules of Prices directly from PDF tender documents
-- Compare several bids side by side and flag unbalanced pricing between bidders
+- Weight bid evaluation by technical score as well as price
 - Learn benchmark rates from past awarded contracts
 - Export accepted clarifications as a formatted letter to the bidder
 
